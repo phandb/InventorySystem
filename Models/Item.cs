@@ -29,11 +29,18 @@ namespace InventorySystem.Models
 
         public DateTime? ExpiredDate { get; set; }
 
-        public ItemStatus Status { get; set; } = ItemStatus.Active;  // active default
+        //public ItemStatus Status { get; set; } = ItemStatus.Active;  // active default
+
+        public bool IsActive { get; set; } = true;
+
+        //public ItemStatus Status { get; set; } = ItemStatus.Active;
 
         public DateTime DateAdded { get; set; } = DateTime.Now;
 
         // AddedBy -> linked to the Identity
+        // Who added this item (Identify user Ids are strings)
+        public string? AddedById { get; set; }
+        public ApplicationUser? AddedBy { get; set; }
 
         // Item belongs to one Category
         public int CategoryId { get; set; }

@@ -6,6 +6,8 @@ namespace InventorySystem.Models
     {
         public int MethodId { get; set; }
 
+        public bool IsActive { get; set; } = true;
+
         [Required]
         [StringLength(100)]
         public string MethodName { get; set; } = string.Empty;
