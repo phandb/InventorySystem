@@ -1,5 +1,7 @@
 ﻿using InventorySystem.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace InventorySystem.Data
 {
@@ -11,6 +13,7 @@ namespace InventorySystem.Data
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+            var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
 
             // 1. Roles
             foreach (var role in Roles.All)
@@ -27,12 +30,17 @@ namespace InventorySystem.Data
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
-                return; // nothing configured — skip
+                logger.LogWarning(
+                    "Super Admin NOT created: SeedAdmin:Email or SeedAdmin:Password " +
+                    "is missing from User Secrets.");
+                return;
             }
 
-            if (await userManager.FindByEmailAsync(email) is null)
+            var admin = await userManager.FindByEmailAsync(email);
+
+            if (admin is null)
             {
-                var admin = new ApplicationUser
+                admin = new ApplicationUser
                 {
                     UserName = email,
                     Email = email,
@@ -50,7 +58,14 @@ namespace InventorySystem.Data
                         string.Join("; ", result.Errors.Select(e => e.Description)));
                 }
 
+                logger.LogInformation("Super Admin {Email} created.", email);
+            }
+
+            // Make sure the account has the SuperAdmin role (repairs a half-finished seed)
+            if (!await userManager.IsInRoleAsync(admin, Roles.SuperAdmin))
+            {
                 await userManager.AddToRoleAsync(admin, Roles.SuperAdmin);
+                logger.LogInformation("SuperAdmin role assigned to {Email}.", email);
             }
         }
     }
