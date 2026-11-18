@@ -3,16 +3,16 @@ using Microsoft.AspNetCore.Identity;
 
 namespace InventorySystem.Data
 {
-    public class DbSeeder
+    public static class DbSeeder
     {
-        public static async Task SeedAsync(IServiceProvider  services)
+        public static async Task SeedAsync(IServiceProvider services)
         {
             using var scope = services.CreateScope();
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<Models.ApplicationUser>>();
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
 
-            // 1.Roles
+            // 1. Roles
             foreach (var role in Roles.All)
             {
                 if (!await roleManager.RoleExistsAsync(role))
@@ -27,7 +27,7 @@ namespace InventorySystem.Data
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
-                return;  // nothing configured - skip
+                return; // nothing configured — skip
             }
 
             if (await userManager.FindByEmailAsync(email) is null)
@@ -38,9 +38,8 @@ namespace InventorySystem.Data
                     Email = email,
                     EmailConfirmed = true,
                     FirstName = "System",
-                    LastName = "Administration",
-                    IsActive = true,
-
+                    LastName = "Administrator",
+                    IsActive = true
                 };
 
                 var result = await userManager.CreateAsync(admin, password);
