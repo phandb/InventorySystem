@@ -1,6 +1,7 @@
 using InventorySystem.Authorization;
 using InventorySystem.Data;
 using InventorySystem.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,6 +45,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Permission policies — the ONE place that maps permissions to roles
 builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build())                       // Every page needs login
     .AddPolicy(Policies.ItemAccess, p => p.RequireRole(Roles.Analyst, Roles.Admin, Roles.SuperAdmin))
     .AddPolicy(Policies.ManageReferenceData, p => p.RequireRole(Roles.Admin, Roles.SuperAdmin))
     .AddPolicy(Policies.InventoryReports, p => p.RequireRole(Roles.Admin, Roles.SuperAdmin))
