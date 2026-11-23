@@ -1,0 +1,91 @@
+﻿@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string controller) =>
+        string.Equals(current, controller, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+
+    async Task<bool> Can(string policy) =>
+            (await AuthorizationService.AuthorizeAsync(User, policy)).Succeeded;
+
+    var canItems = await Can(Policies.ItemAccess);
+    var canRefData = await Can(Policies.ManageReferenceData);
+    var canReports = await Can(Policies.InventoryReports);
+    var canAudit = await Can(Policies.ViewAuditLog);
+    var canUsers = await Can(Policies.ManageAnalysts) || await Can(Policies.ManageAdmins);
+    var canSettings = await Can(Policies.ManageSettings);
+    var showAdmin = canRefData || canReports || canAudit || canUsers;
+
+    <aside class="offcanvas-lg offcanvas-start app-sidebar border-end bg-body-tertiary"
+            tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="sidebarLabel">Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                    data-bs-target="#sidebar" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body d-block p-2">
+            <nav class="nav nav-pills flex-column">
+                <a class="nav-link @Active("Home")" asp-controller="Home" asp-action="index">
+                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </a>
+                @if (canItems)
+                {
+                    <a class="nav-link @Active("Items")" asp-controller="Items" asp-action="Index">
+                        <i class="bi bi-bookmark-x me-2"></i>Items
+                    </a>
+                }
+
+                @if (showAdmin)
+                {
+                    <div class="sidebar-heading">Administration</div>
+                    @if (canRefData)
+                    {
+                        <a class="nav-link @Active("Categories")" asp-controller="Categories" asp-action="Index">
+                            <i class="bi bi-tags me-2"></i>Categories
+                        </a>
+                        <a class="nav-link @Active("Methods")" asp-controller="Methods" asp-action="Index">
+                            <i class="bi bi-diagram-3 me-2"></i>Methods
+                        </a>
+                        
+                    }
+                    @if (canReports)
+                    {
+                        <a class="nav-link @Active("Reports")" asp-controller="Reports" asp-action="Index">
+                            <i class="bi bi-printer me-2"></i>Reports
+                        </a>
+                        
+                    }
+                    @if (canAudit)
+
+                    {
+                        <a class="nav-link @Active("AuditLog")" asp-controller="AuditLog" asp-action="Index">
+                            <i class="bi bi-clock-history me-2"></i>Audit Log
+                        </a>
+                        
+                    }
+                    @if (canUsers)
+                    {
+                        <a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index">
+                            <i class="bi bi-people me-2"></i>Users
+                        </a>
+                        
+                    }
+
+                }
+
+                @if (canSettings)
+                {
+                    <a class="nav-link @Active("Settings")" asp-controller="Settings" asp-action="Index">
+                        <i class="bi bi-gear me-2"></i>Settings
+                    </a>
+                    
+                }
+
+            </nav>
+        </div>
+    </aside>
+        
+  <!-- no } here --> 
+
+}

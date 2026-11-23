@@ -20,7 +20,7 @@ namespace InventorySystem.Controllers
         // GET: /Account/Login
         [AllowAnonymous]
         [HttpGet]
-        public IActionResult Login(string? returnUrl = null)
+        public IActionResult Login(string? returnUrl = null, string? reason = null)
         {
             if (User.Identity?.IsAuthenticated == true)
             {
@@ -28,6 +28,7 @@ namespace InventorySystem.Controllers
             }
 
             ViewData["ReturnUrl"] = returnUrl;
+            ViewData["Reason"] = reason;
             return View();
         }
 
@@ -91,10 +92,10 @@ namespace InventorySystem.Controllers
         [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Logout()
+        public async Task<IActionResult> Logout(string? reason = null)
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction(nameof(Login));
+            return RedirectToAction(nameof(Login), new { reason});
         }
 
         // GET: /Account/Logout — someone landed here by URL, refresh, or an expired session.
@@ -112,6 +113,15 @@ namespace InventorySystem.Controllers
         public IActionResult AccessDenied()
         {
             return View();
+        }
+
+        // GET: /Account/KeepAlive — called by idle-timer.js while the user is active.
+        // Any authenticated request renews the sliding login cookie; this one returns nothing.
+        [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult KeepAlive()
+        {
+            return NoContent();
         }
     }
 }

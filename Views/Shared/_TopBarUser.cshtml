@@ -1,0 +1,26 @@
+﻿@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    var appUser = await UserManager.GetUserAsync(User);
+    var role = User.IsInRole(Roles.SuperAdmin) ? "Super Admin"
+            : User.IsInRole(Roles.Admin) ? "Admin"
+            : User.IsInRole(Roles.Analyst) ? "Analyst"
+            : "";
+
+    <div class="d-flex align-items-center gap-3">
+        <sapn class="text-light d-none d-sm-inline">
+            <i class="bi bi-person-circle me-1"></i>@appUser?.FullName
+        </sapn>
+        @if (role != "")
+        {
+            <span class="badge text-bg-secondary">@role</span>
+        }
+        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-box-arrow-right me-1"></i>Log out
+            </button>
+        </form>
+    </div>
+}
