@@ -63,6 +63,14 @@ var app = builder.Build();
 // Create roles + first Super Admin
 await DbSeeder.SeedAsync(app.Services);
 
+// Fake data + test users - only development environment
+if (app.Environment.IsDevelopment())  // this is always true in development
+{
+    await DevDataSeeder.SeedAsync(app.Services);
+}
+
+
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
