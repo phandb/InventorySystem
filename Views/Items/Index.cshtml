@@ -100,11 +100,13 @@ else
                 }
                 </th>
                 <th>Status</th>
+                <!-- 
                 <th>Added by</th>
                 <th aria-sort="@AriaSort("added")">@{
                     await SortHeader("added", "Date added");
                 }
                 </th>
+                -->
                 <th></th>
                 </tr>
             </thead>
@@ -144,8 +146,11 @@ else
                                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Low stock</span>
                             }
                         </td>
+                        <!-- 
                         <td class="text-nowrap">@item.AddedBy?.FullName</td>
-                        <td class="text-nowrap">@item.DateAdded.ToString("yyyy-MM-dd")</td>
+                        <td class="text-nowrap">@item.DateAdded.ToString("yyyy-MM-dd")</td>  
+                            --->
+
                         <td class="text-nowrap">
                             <a asp-action="Details" asp-route-id="@item.ItemId" class="btn btn-sm btn-outline-secondary"
                                title="Details"><i class="bi bi-eye"></i></a>

@@ -25,7 +25,7 @@ namespace InventorySystem.Controllers
             var query = _db.Items
                 .AsNoTracking()
                 .Include(i => i.Category)
-                .Include(i => i.AddedBy)
+               // .Include(i => i.AddedBy)
                 .Include(i => i.ItemMethods).ThenInclude(im => im.Method)
                 .AsQueryable();
 
@@ -70,8 +70,8 @@ namespace InventorySystem.Controllers
                 "qty_desc" => query.OrderByDescending(i => i.QuantityOnHand),
                 "expires" => query.OrderBy(i => i.ExpiredDate == null).ThenBy(i => i.ExpiredDate),
                 "expires_desc" => query.OrderByDescending(i => i.ExpiredDate),
-                "added" => query.OrderBy(i => i.DateAdded),
-                "added_desc" => query.OrderByDescending(i => i.DateAdded),
+               // "added" => query.OrderBy(i => i.DateAdded),
+               // "added_desc" => query.OrderByDescending(i => i.DateAdded),
                 _ => query.OrderBy(i => i.ItemNumber)
             };
 
