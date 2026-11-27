@@ -1,14 +1,32 @@
 ﻿@model ItemIndexViewModel
 @{
     ViewData["Title"] = "Items";
-
-    string NextSort(string column) => Model.Sort == column ? column + "_desc" : column;
-
-    string SortIcon(string column) =>
-        Model.Sort == column ? "bi-caret-up-fill" :
-        Model.Sort == column + "_desc" ? "bi-caret-down-fill" : "";
-
     var soon = DateTime.Today.AddDays(30);
+
+    // Renders a sortable column header: label + icon (⇅ unsorted, ▲ ascending, ▼ descending)
+    async Task SortHeader(string column, string label)
+    {
+        var isAsc = Model.Sort == column;
+        var isDesc = Model.Sort == column + "_desc";
+        var icon = isAsc ? "bi-caret-up-fill"
+                 : isDesc ? "bi-caret-down-fill"
+                 : "bi-arrow-down-up text-body-tertiary";
+        var next = isAsc ? column + "_desc" : column;
+
+        <a asp-action="Index"
+           asp-route-sort="@next"
+           asp-route-search="@Model.Search"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-status="@Model.Status"
+           class="sort-link" title="Sort by @label">
+            @label <i class="bi @icon small ms-1"></i>
+        </a>
+    }
+
+    // Tells screen readers which column is sorted, and in which direction
+    string AriaSort(string column) =>
+        Model.Sort == column ? "ascending" :
+        Model.Sort == column + "_desc" ? "descending" : "none";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -56,44 +74,38 @@ else
         <table class="table table-sm table-hover align-middle mb-0 small">
             <thead class="table-light">
                 <tr class="text-nowrap">
-                    <th>
-                        <a asp-action="Index" asp-route-sort="@NextSort("number")" asp-route-search="@Model.Search"
-                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
-                           class="text-reset text-decoration-none">Item # <i class="bi @SortIcon("number")"></i></a>
-                    </th>
-                    <th>
-                        <a asp-action="Index" asp-route-sort="@NextSort("description")" asp-route-search="@Model.Search"
-                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
-                           class="text-reset text-decoration-none">Description <i class="bi @SortIcon("description")"></i></a>
-                    </th>
-                    <th>
-                        <a asp-action="Index" asp-route-sort="@NextSort("category")" asp-route-search="@Model.Search"
-                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
-                           class="text-reset text-decoration-none">Category <i class="bi @SortIcon("category")"></i></a>
-                    </th>
-                    <th>Methods</th>
-                    <th class="text-end">
-                        <a asp-action="Index" asp-route-sort="@NextSort("qty")" asp-route-search="@Model.Search"
-                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
-                           class="text-reset text-decoration-none">Qty <i class="bi @SortIcon("qty")"></i></a>
-                    </th>
-                    <th class="text-end">Reorder</th>
-                    <th>Unit</th>
-                    <th class="text-end">Unit price</th>
-                    <th>Location</th>
-                    <th>
-                        <a asp-action="Index" asp-route-sort="@NextSort("expires")" asp-route-search="@Model.Search"
-                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
-                           class="text-reset text-decoration-none">Expires <i class="bi @SortIcon("expires")"></i></a>
-                    </th>
-                    <th>Status</th>
-                    <th>Added by</th>
-                    <th>
-                        <a asp-action="Index" asp-route-sort="@NextSort("added")" asp-route-search="@Model.Search"
-                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
-                           class="text-reset text-decoration-none">Date added <i class="bi @SortIcon("added")"></i></a>
-                    </th>
-                    <th></th>
+                    <th aria-sort="@AriaSort("number")">@{
+                        await SortHeader("number", "Item #");
+                    }
+                </th>
+                <th aria-sort="@AriaSort("description")">@{
+                    await SortHeader("description", "Description");
+                }
+                </th>
+                <th aria-sort="@AriaSort("category")">@{
+                    await SortHeader("category", "Category");
+                }
+                </th>
+                <th>Methods</th>
+                <th class="text-end" aria-sort="@AriaSort("qty")">@{
+                    await SortHeader("qty", "Qty");
+                }
+                </th>
+                <th class="text-end">Reorder</th>
+                <th>Unit</th>
+                <th class="text-end">Unit price</th>
+                <th>Location</th>
+                <th aria-sort="@AriaSort("expires")">@{
+                    await SortHeader("expires", "Expires");
+                }
+                </th>
+                <th>Status</th>
+                <th>Added by</th>
+                <th aria-sort="@AriaSort("added")">@{
+                    await SortHeader("added", "Date added");
+                }
+                </th>
+                <th></th>
                 </tr>
             </thead>
             <tbody>
