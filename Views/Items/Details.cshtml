@@ -1,0 +1,95 @@
+﻿@model Item
+@{
+    ViewData["Title"] = $"Item {Model.ItemNumber}";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Items</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.ItemNumber</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1 class="h3 mb-1">@Model.Description</h1>
+        <div class="text-secondary">Item #@Model.ItemNumber · @Model.Category?.CategoryName</div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (!Model.IsActive)
+        {
+            <span class="badge text-bg-secondary fs-6">Inactive</span>
+        }
+        @if (Model.IsExpired)
+        {
+            <span class="badge text-bg-danger fs-6">Expired</span>
+        }
+        @if (Model.IsLowStock && Model.IsActive)
+        {
+            <span class="badge text-bg-warning fs-6">Low stock</span>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="card">
+            <div class="card-header">Stock</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Quantity on hand</dt>
+                    <dd class="col-sm-8">@Model.QuantityOnHand @Model.Unit</dd>
+
+                    <dt class="col-sm-4">Reorder level</dt>
+                    <dd class="col-sm-8">@Model.ReorderLevel</dd>
+
+                    <dt class="col-sm-4">Unit price</dt>
+                    <dd class="col-sm-8">@(Model.UnitPrice?.ToString("C") ?? "—")</dd>
+
+                    <dt class="col-sm-4">Location</dt>
+                    <dd class="col-sm-8">@(Model.Location ?? "—")</dd>
+
+                    <dt class="col-sm-4">Expires</dt>
+                    <dd class="col-sm-8">@(Model.ExpiredDate?.ToString("yyyy-MM-dd") ?? "Doesn't expire")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card mb-3">
+            <div class="card-header">Used in methods</div>
+            <ul class="list-group list-group-flush">
+                @if (Model.ItemMethods.Count == 0)
+                {
+                    <li class="list-group-item text-secondary">Not linked to any method</li>
+                }
+                @foreach (var im in Model.ItemMethods.OrderBy(im => im.Method?.MethodName))
+                {
+                    <li class="list-group-item">@im.Method?.MethodName</li>
+                }
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Record</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Added by</dt>
+                    <dd class="col-sm-7">@(Model.AddedBy?.FullName ?? "—")</dd>
+
+                    <dt class="col-sm-5">Date added</dt>
+                    <dd class="col-sm-7">@Model.DateAdded.ToString("yyyy-MM-dd")</dd>
+
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">@(Model.IsActive ? "Active" : "Inactive")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4 d-flex gap-2">
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to list</a>
+    @* Edit and Deactivate buttons come in step 9b *@
+</div>

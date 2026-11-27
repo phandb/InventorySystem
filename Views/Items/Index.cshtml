@@ -1,0 +1,146 @@
+﻿@model ItemIndexViewModel
+@{
+    ViewData["Title"] = "Items";
+
+    string NextSort(string column) => Model.Sort == column ? column + "_desc" : column;
+
+    string SortIcon(string column) =>
+        Model.Sort == column ? "bi-caret-up-fill" :
+        Model.Sort == column + "_desc" ? "bi-caret-down-fill" : "";
+
+    var soon = DateTime.Today.AddDays(30);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Items</h1>
+    @* Add item button comes in step 9b *@
+</div>
+
+<!-- Filters -->
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <input type="hidden" name="sort" value="@Model.Sort" />
+    <div class="col-12 col-md-4">
+        <label class="form-label small text-secondary mb-1" for="search">Search</label>
+        <input type="search" id="search" name="search" value="@Model.Search"
+               class="form-control" placeholder="Item number, description or location" />
+    </div>
+    <div class="col-6 col-md-3">
+        <label class="form-label small text-secondary mb-1" for="categoryId">Category</label>
+        <select id="categoryId" name="categoryId" asp-items="Model.Categories" class="form-select">
+            <option value="">All categories</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label small text-secondary mb-1" for="status">Status</label>
+        <select id="status" name="status" class="form-select">
+            <option value="active" selected="@(Model.Status == "active")">Active</option>
+            <option value="inactive" selected="@(Model.Status == "inactive")">Inactive</option>
+            <option value="all" selected="@(Model.Status == "all")">All</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+<p class="text-secondary small mb-2">Showing @Model.Items.Count item(s)</p>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-light border">No items match these filters.</div>
+}
+else
+{
+    <div class="table-responsive border rounded">
+        <table class="table table-sm table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr class="text-nowrap">
+                    <th>
+                        <a asp-action="Index" asp-route-sort="@NextSort("number")" asp-route-search="@Model.Search"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
+                           class="text-reset text-decoration-none">Item # <i class="bi @SortIcon("number")"></i></a>
+                    </th>
+                    <th>
+                        <a asp-action="Index" asp-route-sort="@NextSort("description")" asp-route-search="@Model.Search"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
+                           class="text-reset text-decoration-none">Description <i class="bi @SortIcon("description")"></i></a>
+                    </th>
+                    <th>
+                        <a asp-action="Index" asp-route-sort="@NextSort("category")" asp-route-search="@Model.Search"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
+                           class="text-reset text-decoration-none">Category <i class="bi @SortIcon("category")"></i></a>
+                    </th>
+                    <th>Methods</th>
+                    <th class="text-end">
+                        <a asp-action="Index" asp-route-sort="@NextSort("qty")" asp-route-search="@Model.Search"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
+                           class="text-reset text-decoration-none">Qty <i class="bi @SortIcon("qty")"></i></a>
+                    </th>
+                    <th class="text-end">Reorder</th>
+                    <th>Unit</th>
+                    <th class="text-end">Unit price</th>
+                    <th>Location</th>
+                    <th>
+                        <a asp-action="Index" asp-route-sort="@NextSort("expires")" asp-route-search="@Model.Search"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
+                           class="text-reset text-decoration-none">Expires <i class="bi @SortIcon("expires")"></i></a>
+                    </th>
+                    <th>Status</th>
+                    <th>Added by</th>
+                    <th>
+                        <a asp-action="Index" asp-route-sort="@NextSort("added")" asp-route-search="@Model.Search"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status"
+                           class="text-reset text-decoration-none">Date added <i class="bi @SortIcon("added")"></i></a>
+                    </th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    var expiringSoon = item.ExpiredDate is { } exp && !item.IsExpired && exp.Date <= soon;
+
+                    <tr class="@(item.IsActive ? "" : "text-secondary")">
+                        <td class="text-nowrap">
+                            <a asp-action="Details" asp-route-id="@item.ItemId">@item.ItemNumber</a>
+                        </td>
+                        <td>@item.Description</td>
+                        <td class="text-nowrap">@item.Category?.CategoryName</td>
+                        <td>@string.Join(", ", item.ItemMethods.Select(im => im.Method?.MethodName))</td>
+                        <td class="text-end">@item.QuantityOnHand</td>
+                        <td class="text-end">@item.ReorderLevel</td>
+                        <td>@item.Unit</td>
+                        <td class="text-end text-nowrap">@item.UnitPrice?.ToString("C")</td>
+                        <td>@item.Location</td>
+                        <td class="text-nowrap">@item.ExpiredDate?.ToString("yyyy-MM-dd")</td>
+                        <td class="text-nowrap">
+                            @if (!item.IsActive)
+                            {
+                                <span class="badge text-bg-secondary">Inactive</span>
+                            }
+                            @if (item.IsExpired)
+                            {
+                                <span class="badge text-bg-danger">Expired</span>
+                            }
+                            else if (expiringSoon)
+                            {
+                                <span class="badge text-bg-warning">Expires soon</span>
+                            }
+                            @if (item.IsLowStock && item.IsActive)
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Low stock</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">@item.AddedBy?.FullName</td>
+                        <td class="text-nowrap">@item.DateAdded.ToString("yyyy-MM-dd")</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Details" asp-route-id="@item.ItemId" class="btn btn-sm btn-outline-secondary"
+                               title="Details"><i class="bi bi-eye"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
