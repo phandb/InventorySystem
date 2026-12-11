@@ -6,6 +6,10 @@
     <div class="col-12 col-md-3">
         <label asp-for="ItemNumber" class="form-label"></label>
         <input asp-for="ItemNumber" class="form-control" />
+        @if (Model.ItemId == 0)
+        {
+            <div class="form-text">Next available number, filled in for you.</div>
+        }
         <span asp-validation-for="ItemNumber" class="text-danger small"></span>
     </div>
 

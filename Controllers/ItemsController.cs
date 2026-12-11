@@ -118,7 +118,11 @@ namespace InventorySystem.Controllers
         // GET: /Items/Create
         public async Task<IActionResult> Create()
         {
-            var model = new ItemFormViewModel();
+            var model = new ItemFormViewModel()
+            {
+                ItemNumber = await GetNextItemNumberAsync()
+            };
+
             await PopulateListsAsync(model);
             return View(model);
         }
@@ -150,7 +154,24 @@ namespace InventorySystem.Controllers
             }
 
             _db.Items.Add(item);
-            await _db.SaveChangesAsync();
+
+            try
+            {
+                await _db.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (IsDuplicateKey(ex))
+            {
+                // Someone else took this number a moment ago — offer the next one
+                _db.Entry(item).State = EntityState.Detached;
+                var next = await GetNextItemNumberAsync();
+                var taken = model.ItemNumber;
+                ModelState.Remove(nameof(model.ItemNumber));      // forget the posted value...
+                model.ItemNumber = next;                          // ...so the form shows the new one
+                ModelState.AddModelError(nameof(model.ItemNumber),
+                    $"Item number {taken} was just taken by another user. The next available number is {next}.");
+                await PopulateListsAsync(model);
+                return View(model);
+            }
 
             TempData["Success"] = $"Item {item.ItemNumber} added.";
             return RedirectToAction(nameof(Details), new { id = item.ItemId });
@@ -281,8 +302,9 @@ namespace InventorySystem.Controllers
 
                 if (taken)
                 {
+                    var next = await GetNextItemNumberAsync();
                     ModelState.AddModelError(nameof(model.ItemNumber),
-                        $"Item number {model.ItemNumber} is already used by another item.");
+                        $"Item number {model.ItemNumber} is already used. The next available number is {next}. ");
                 }
             }
 
@@ -342,5 +364,18 @@ namespace InventorySystem.Controllers
                 .Select(m => new SelectListItem(m.MethodName, m.MethodId.ToString(), selected.Contains(m.MethodId)))
                 .ToList();
         }
+
+        // Highest item number +1 (inactive included - numbers are never reuse)
+        // Start at 1001 when there are no items yet
+        private async Task<int> GetNextItemNumberAsync()
+        {
+            var highest = await _db.Items.MaxAsync(i => (int?)i.ItemNumber);
+            return (highest ?? 100) + 1;
+        }
+
+        // SQL Server error 2601/2627 = a unique index or key was violated
+        private static bool IsDuplicateKey(DbUpdateException ex) =>
+            ex.InnerException is Microsoft.Data.SqlClient.SqlException sql &&
+            (sql.Number == 2601 || sql.Number == 2627);
     }
 }
