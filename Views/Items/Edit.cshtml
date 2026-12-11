@@ -1,0 +1,29 @@
+﻿@model ItemFormViewModel
+
+@{
+    ViewData["Title"] = $"Edit item {Model.ItemNumber}";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Items</a></li>
+        <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.ItemId">@Model.ItemNumber</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Edit item</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.ItemId" method="post">
+    <input type="hidden" asp-for="ItemId" />
+    <partial name="_ItemForm" model="Model" />
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save changes</button>
+        <a asp-action="Details" asp-route-id="@Model.ItemId" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

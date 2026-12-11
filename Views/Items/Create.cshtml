@@ -1,0 +1,27 @@
+﻿@model ItemFormViewModel
+
+@{
+    ViewData["Title"] = "Add item";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Items</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add item</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Add item</h1>
+
+<form asp-action="Create" methos="post">
+    <partial name="_ItemForm" model="Model" />
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save item</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

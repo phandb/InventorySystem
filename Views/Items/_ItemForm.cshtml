@@ -1,0 +1,89 @@
+﻿@model ItemFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-12 col-md-3">
+        <label asp-for="ItemNumber" class="form-label"></label>
+        <input asp-for="ItemNumber" class="form-control" />
+        <span asp-validation-for="ItemNumber" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 col-md-9">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+            <option value="">Choose a category</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-6 col-md-2">
+        <label asp-for="QuantityOnHand" class="form-label"></label>
+        <input asp-for="QuantityOnHand" class="form-control" min="0" />
+        <span asp-validation-for="QuantityOnHand" class="text-danger small"></span>
+    </div>
+
+    <div class="col-6 col-md-2">
+        <label asp-for="ReorderLevel" class="form-label"></label>
+        <input asp-for="ReorderLevel" class="form-control" min="0" />
+        <span asp-validation-for="ReorderLevel" class="text-danger small"></span>
+    </div>
+
+    <div class="col-6 col-md-2">
+        <label asp-for="Unit" class="form-label"></label>
+        <input asp-for="Unit" class="form-control" placeholder="bottle" />
+        <span asp-validation-for="Unit" class="text-danger small"></span>
+    </div>
+
+    <div class="col-6 col-md-2">
+        <label asp-for="UnitPrice" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input asp-for="UnitPrice" type="number" step="0.01" min="0" class="form-control" />
+        </div>
+        <span asp-validation-for="UnitPrice" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="Location" class="form-label"></label>
+        <input asp-for="Location" class="form-control" placeholder="Cabinet A1" />
+        <span asp-validation-for="Location" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 col-md-3">
+        <label asp-for="ExpiredDate" class="form-label"></label>
+        <input asp-for="ExpiredDate" class="form-control" />
+        <div class="form-text">Leave empty if it doesn't expire.</div>
+        <span asp-validation-for="ExpiredDate" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label class="form-label">Methods that use this item</label>
+        <div class="border rounded p-3">
+            @if (Model.AvailableMethods.Count == 0)
+            {
+                <span class="text-secondary">No methods defined yet.</span>
+            }
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-1">
+                @foreach (var m in Model.AvailableMethods)
+                {
+                    <div class="col">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox"
+                                   name="SelectedMethodIds" value="@m.Value"
+                                   id="method-@m.Value" checked="@m.Selected" />
+                            <label class="form-check-label" for="method-@m.Value">@m.Text</label>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <span asp-validation-for="SelectedMethodIds" class="text-danger small"></span>
+    </div>
+</div>
